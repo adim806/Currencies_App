@@ -60,4 +60,17 @@ curl http://localhost:8000/currencies
 curl -X POST http://localhost:8000/convert -H "Content-Type: application/json" -d "{\"amount\": 100, \"from\": \"USD\", \"to\": \"EUR\"}"
 ```
 
-Later stages will add Docker, Helm, CI/CD, Kubernetes, and ArgoCD.
+## Docker (stage 3)
+
+Build and run the API and UI in one container on port **8000**:
+
+```powershell
+docker build -t currency-converter:local .
+docker run --rm -p 8000:8000 currency-converter:local
+```
+
+Then open **http://localhost:8000/** (stop any local `flask` process using the same port first).
+
+The image uses **Gunicorn** (`wsgi:app`) instead of the Flask development server.
+
+Later stages will add Helm, CI/CD, Kubernetes, and ArgoCD.
