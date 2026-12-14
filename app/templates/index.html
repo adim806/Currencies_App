@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Currency Converter</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <main class="card">
+    <h1>Currency Converter</h1>
+    <p class="subtitle">USD, EUR, GBP, JPY — rates are fixed for this demo.</p>
+
+    <form id="convert-form" novalidate>
+      <label class="field">
+        <span>Amount</span>
+        <input type="number" id="amount" name="amount" min="0" step="any" placeholder="100" required>
+      </label>
+
+      <div class="row">
+        <label class="field">
+          <span>From</span>
+          <select id="from-currency" name="from" required></select>
+        </label>
+        <button type="button" id="swap-currencies" class="swap" title="Swap currencies" aria-label="Swap currencies">⇄</button>
+        <label class="field">
+          <span>To</span>
+          <select id="to-currency" name="to" required></select>
+        </label>
+      </div>
+
+      <button type="submit" class="primary" id="submit-btn">Convert</button>
+    </form>
+
+    <p id="error" class="message error" hidden></p>
+
+    <section id="result" class="result" hidden>
+      <p class="result-line">
+        <span id="result-amount"></span>
+        <span id="result-rate" class="muted"></span>
+      </p>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
