@@ -73,4 +73,37 @@ Then open **http://localhost:8000/** (stop any local `flask` process using the s
 
 The image uses **Gunicorn** (`wsgi:app`) instead of the Flask development server.
 
-Later stages will add Helm, CI/CD, Kubernetes, and ArgoCD.
+## Helm (stage 4)
+
+Chart path: [`helm/currency-converter`](helm/currency-converter).
+
+It deploys:
+
+- **Deployment** — replica count from `replicaCount` in `values.yaml`
+- **Service** — exposes port **8000** (ClusterIP by default)
+- **Ingress** (optional) — set `ingress.enabled: true` in values
+
+Default image: `currency-converter:local` (matches local `docker build`). For a remote registry, override at install time.
+
+```powershell
+# Render manifests (no cluster required)
+helm template currency-converter ./helm/currency-converter
+
+# Install on a cluster (load image into the cluster first for local tags, e.g. kind)
+helm upgrade --install currency-converter ./helm/currency-converter `
+  --namespace currency-converter --create-namespace
+
+# Example: more replicas + custom image tag (CI will update this later)
+helm upgrade --install currency-converter ./helm/currency-converter `
+  --set replicaCount=2 --set image.tag=abc123
+```
+
+Access with port-forward:
+
+```powershell
+kubectl port-forward svc/currency-converter 8080:8000 -n currency-converter
+```
+
+Then open **http://127.0.0.1:8080/**.
+
+Later stages will add CI/CD, Kubernetes (IaC), and ArgoCD.
