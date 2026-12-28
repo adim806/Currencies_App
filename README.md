@@ -106,4 +106,38 @@ kubectl port-forward svc/currency-converter 8080:8000 -n currency-converter
 
 Then open **http://127.0.0.1:8080/**.
 
-Later stages will add CI/CD, Kubernetes (IaC), and ArgoCD.
+## Tests (stage 5)
+
+Install dev dependencies (includes pytest) and run unit tests:
+
+```powershell
+.\.venv\Scripts\activate
+pip install -r requirements-dev.txt
+pytest
+```
+
+`pytest` (without extra flags) runs **unit tests only**. They use Flask's test client — no server or Docker required.
+
+Covered endpoints include `GET /health` and `POST /convert` (success and error cases), plus conversion logic in `app/converter.py`.
+
+### Bonus: integration tests (Docker)
+
+These build `currency-converter:local`, start a container, and call `/health` and `/convert` over HTTP:
+
+```powershell
+pytest -m integration
+```
+
+Requires Docker Desktop running. They are **not** run by default, so a local `pytest` stays fast.
+
+### CI
+
+GitHub Actions (`.github/workflows/ci.yml`) runs unit tests on every push and pull request:
+
+```text
+pytest -m "not integration"
+```
+
+Linting, image push, and Helm tag updates come in stage 6.
+
+Later stages will add full CI/CD, Kubernetes (IaC), and ArgoCD.
