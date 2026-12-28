@@ -1,6 +1,6 @@
 # Currency Converter (DevOps Take-Home)
 
-Homework project: Flask API for currency conversion, with a simple web UI (stages 1–2).
+Homework project: Flask API, web UI, Docker, Helm, tests, and CI/CD (stages 1–6).
 
 ## Prerequisites
 
@@ -83,7 +83,7 @@ It deploys:
 - **Service** — exposes port **8000** (ClusterIP by default)
 - **Ingress** (optional) — set `ingress.enabled: true` in values
 
-Default image: `currency-converter:local` (matches local `docker build`). For a remote registry, override at install time.
+Local Docker tag: `currency-converter:local`. After CI pushes to GitHub, [`values.yaml`](helm/currency-converter/values.yaml) points at `ghcr.io/<owner>/<repo>:<commit-sha>`.
 
 ```powershell
 # Render manifests (no cluster required)
@@ -130,14 +130,27 @@ pytest -m integration
 
 Requires Docker Desktop running. They are **not** run by default, so a local `pytest` stays fast.
 
-### CI
+### Lint locally
 
-GitHub Actions (`.github/workflows/ci.yml`) runs unit tests on every push and pull request:
-
-```text
-pytest -m "not integration"
+```powershell
+ruff check .
 ```
 
-Linting, image push, and Helm tag updates come in stage 6.
+## CI/CD (stage 6)
 
-Later stages will add full CI/CD, Kubernetes (IaC), and ArgoCD.
+Workflow: [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+
+| Trigger | What runs |
+|---------|-----------|
+| Pull request | `ruff check .` + `pytest -m "not integration"` |
+| Push to `main` | Same tests, then build/push Docker image to **GHCR**, then commit updated Helm `image.repository` / `image.tag` |
+
+**Image registry:** `ghcr.io/<github-owner>/<repo-name>` with tags `<full-commit-sha>` and `latest`.
+
+No extra registry secrets are required — the workflow uses `GITHUB_TOKEN` with `packages: write`.
+
+Helm commits from CI use `[skip ci]` so the pipeline does not loop on its own tag-bump commits.
+
+After the first image push, set the GHCR package visibility to **Public** (GitHub → Packages → this package → Package settings), so a local Kubernetes cluster can pull without credentials.
+
+Later stages will add Kubernetes (IaC) and ArgoCD.
