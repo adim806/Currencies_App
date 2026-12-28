@@ -1,8 +1,8 @@
 replicaCount: 1
 
 image:
-  repository: currency-converter
-  tag: local
+  repository: ghcr.io/adim806/currencies_app
+  tag: 790db5c7099590521ba043919113e3f3620651d9
   pullPolicy: IfNotPresent
 
 nameOverride: ""
