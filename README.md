@@ -145,7 +145,7 @@ Workflow: [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 | Pull request | `ruff check .` + `pytest -m "not integration"` |
 | Push to `main` | Same tests, then build/push Docker image to **GHCR**, then commit updated Helm `image.repository` / `image.tag` |
 
-**Image registry:** `ghcr.io/<github-owner>/<repo-name>` with tags `<full-commit-sha>` and `latest`.
+**Image registry:** `ghcr.io/<github-owner>/<repo-name>` (always **lowercase** — GHCR requires it) with tags `<full-commit-sha>` and `latest`. For this repo that is `ghcr.io/adim806/currencies_app`.
 
 No extra registry secrets are required — the workflow uses `GITHUB_TOKEN` with `packages: write`.
 
